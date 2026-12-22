@@ -10,7 +10,6 @@ import { default as authenticate } from "./api/authenticate.js";
 import { default as deleteUser } from "./api/delete-user.js";
 import { default as downgrade } from "./api/downgrade.js";
 import { default as repeatRecent } from "./api/repeat-recent.js";
-import { default as debugCommits } from "./api/status/debug-commits.js";
 import { default as patInfo } from "./api/status/pat-info.js";
 import { default as statusUp } from "./api/status/up.js";
 import { default as userAccess } from "./api/user-access.js";
@@ -188,9 +187,6 @@ export default async (req, res) => {
       break;
     case "/api/status/pat-info":
       await patInfo(req, res);
-      break;
-    case "/api/status/debug-commits":
-      await debugCommits(req, res);
       break;
     case "/api/status/up":
       await statusUp(req, res);

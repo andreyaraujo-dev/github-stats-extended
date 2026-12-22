@@ -38,6 +38,8 @@ const routeToFly = (useFly) => {
 
 beforeEach(() => {
   vi.stubEnv("APP_URL", APP_URL);
+  vi.stubEnv("FLY_HOST", FLY_HOST);
+  vi.stubEnv("FLY_SHARE", "1");
   routeToFly(false);
 });
 
@@ -77,6 +79,12 @@ describe("getUpstreamUrl", () => {
 
   it("returns no fly.io URL outside production", () => {
     vi.stubEnv("VERCEL_ENV", "preview");
+    expect(getUpstreamUrl("/isr?username=x&__card=pin", true)).toBeNull();
+  });
+
+  it("returns no fly.io URL if FLY_HOST is not configured, even in production", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("FLY_HOST", "");
     expect(getUpstreamUrl("/isr?username=x&__card=pin", true)).toBeNull();
   });
 
@@ -195,6 +203,23 @@ describe("handler", () => {
     );
     expect(res.statusCode).toBe(200);
     expect(res.end.mock.calls[0][0].toString()).toBe("<svg></svg>");
+  });
+
+  it("never routes to fly.io in production when FLY_SHARE is not configured", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("FLY_SHARE", "");
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const fetchMock = vi.fn(async () => new Response("<svg></svg>"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { req, res } = createRequestResponse("/isr?username=x&__card=pin");
+
+    await handler(req, res);
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      `${APP_URL}/api/pin?username=x`,
+      { headers: {}, redirect: "error" },
+    );
+    expect(res.statusCode).toBe(200);
   });
 
   it("always routes non-production to the bound container", async () => {
