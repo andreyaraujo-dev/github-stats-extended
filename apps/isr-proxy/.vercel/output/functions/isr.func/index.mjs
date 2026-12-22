@@ -1,33 +1,27 @@
 // @ts-check
 
 /**
- * Vercel container of each environment. The external rewrites in `../../config.json`
- * hard-code the same hosts, or their fly.io replacements.
- * Keep both places in sync.
+ * The `app` service (this project's container, both `/frontend` and `/api`) is reached
+ * through the `app` binding declared on this service in the root `vercel.json`. The
+ * binding resolves to the right deployment automatically, so there is no need to pick
+ * between a production and a preview host here.
  */
-export const CONTAINER_HOSTS = {
-  production: "github-stats-extended-internal.vercel.app",
-  preview: "github-stats-extended-internal-preview.vercel.app",
-};
+const getAppUrl = () => process.env["APP_URL"] || null;
 
 /**
- * fly.io deployments that receive `FLY_SHARE` of the card requests. Environments
- * without an entry are always served by their Vercel container.
- *
- * @type {Partial<Record<keyof typeof CONTAINER_HOSTS, string>>}
+ * fly.io deployment that receives `FLY_SHARE` of production card requests. Preview
+ * deployments are always served by the bound container instead.
  */
-export const FLY_HOSTS = {
-  production: "gh-stats-extended.fly.dev",
-};
+const FLY_HOST = "gh-stats-extended.fly.dev";
 
-/** Share of card requests (0 to 1) that are randomly routed to `FLY_HOSTS`. */
-export const FLY_SHARE = 1;
+/** Share of production card requests (0 to 1) that are randomly routed to fly.io. */
+const FLY_SHARE = 1;
 
 /** Allowed `__card` values. Set in `../../config.json`. */
 const CARDS = new Set(["", "pin", "top-langs", "gist", "wakatime"]);
 
 /** Query parameters added by `../../config.json`. Not forwarded to the container. */
-const INTERNAL_PARAMS = ["__card", "__env"];
+const INTERNAL_PARAMS = ["__card"];
 
 /** Request headers the container reads for card routes. */
 const FORWARDED_REQUEST_HEADERS = ["x-bypass-store"];
@@ -41,34 +35,43 @@ const FORWARDED_RESPONSE_HEADERS = [
 ];
 
 /**
- * Checks whether `env` is a key of `CONTAINER_HOSTS`.
+ * Resolves the base URL a request should be sent to.
  *
- * @param {string} env The `__env` value.
- * @returns {env is keyof typeof CONTAINER_HOSTS} Whether `env` is a known environment.
+ * @param {boolean} useFly Whether to target fly.io instead of the bound container.
+ * @returns {string | null} The base URL, or `null` if `useFly` is set outside production,
+ *   or the `app` binding has not resolved to a URL.
  */
-const isEnv = (env) => Object.hasOwn(CONTAINER_HOSTS, env);
+const resolveBaseUrl = (useFly) => {
+  if (useFly) {
+    return process.env["VERCEL_ENV"] === "production"
+      ? `https://${FLY_HOST}`
+      : null;
+  }
+  return getAppUrl();
+};
 
 /**
- * Builds the container URL for an incoming request.
+ * Builds the upstream URL for an incoming request.
  *
  * The client's query string is forwarded verbatim rather than re-serialized, so the
  * container stores exactly the URL the client requested for `/api/repeat-recent`.
  *
- * @param {string} requestUrl Path and query of the incoming request, e.g. `/isr?username=x&__card=pin&__env=production`.
- * @param {boolean} [useFly] Whether to target the fly.io deployment of `__env` (see `FLY_HOSTS`) instead of its Vercel container.
- * @returns {string | null} The container URL, or `null` if `__card` or `__env` is missing or unknown, or if `useFly` is set and `__env` has no fly.io deployment.
+ * @param {string} requestUrl Path and query of the incoming request, e.g. `/isr?username=x&__card=pin`.
+ * @param {boolean} [useFly] Whether to target the fly.io deployment (see `FLY_HOST`)
+ *   instead of the bound container.
+ * @returns {string | null} The upstream URL, or `null` if `__card` is missing or
+ *   unknown, or if there is no base URL to target (see `resolveBaseUrl`).
  */
 export const getUpstreamUrl = (requestUrl, useFly = false) => {
   const queryStart = requestUrl.indexOf("?");
   const rawQuery = queryStart === -1 ? "" : requestUrl.slice(queryStart + 1);
   const params = new URLSearchParams(rawQuery);
   const card = params.get("__card");
-  const env = params.get("__env");
-  if (card === null || env === null || !CARDS.has(card) || !isEnv(env)) {
+  if (card === null || !CARDS.has(card)) {
     return null;
   }
-  const host = useFly ? FLY_HOSTS[env] : CONTAINER_HOSTS[env];
-  if (host === undefined) {
+  const base = resolveBaseUrl(useFly);
+  if (base === null) {
     return null;
   }
 
@@ -81,7 +84,7 @@ export const getUpstreamUrl = (requestUrl, useFly = false) => {
     .join("&");
 
   return (
-    `https://${host}/api${card === "" ? "" : `/${card}`}` +
+    `${base}/api${card === "" ? "" : `/${card}`}` +
     (forwardedQuery === "" ? "" : `?${forwardedQuery}`)
   );
 };
@@ -101,16 +104,16 @@ const fetchUpstream = async (url, headers) => {
 /**
  * Prerender function handler: fetches the card from the container and returns it.
  *
- * For environments listed in `FLY_HOSTS`, `FLY_SHARE` of the requests are sent to
- * fly.io; if that fails or returns HTTP 5xx, the Vercel container is used instead.
+ * For production, `FLY_SHARE` of the requests are sent to fly.io; if that fails or
+ * returns HTTP 5xx, the bound container is used instead.
  *
  * @param {import("node:http").IncomingMessage} req The request.
  * @param {import("node:http").ServerResponse} res The response.
  * @returns {Promise<void>} Nothing.
  */
 export default async (req, res) => {
-  const vercelUrl = getUpstreamUrl(req.url ?? "");
-  if (vercelUrl === null) {
+  const containerUrl = getUpstreamUrl(req.url ?? "");
+  if (containerUrl === null) {
     res.statusCode = 404;
     res.end("Not Found");
     return;
@@ -138,7 +141,7 @@ export default async (req, res) => {
       result = flyResult;
     } catch (err) {
       console.error(
-        `Error fetching ${flyUrl}, falling back to ${vercelUrl}:`,
+        `Error fetching ${flyUrl}, falling back to ${containerUrl}:`,
         err,
       );
     }
@@ -146,10 +149,10 @@ export default async (req, res) => {
 
   if (result === undefined) {
     try {
-      result = await fetchUpstream(vercelUrl, headers);
+      result = await fetchUpstream(containerUrl, headers);
     } catch (err) {
       // A failed revalidation makes Vercel keep serving the previously cached card.
-      console.error(`Error fetching ${vercelUrl}:`, err);
+      console.error(`Error fetching ${containerUrl}:`, err);
       res.statusCode = 502;
       res.end("Bad Gateway");
       return;
