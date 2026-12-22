@@ -26,14 +26,15 @@ You can pass a query parameter `&hide=` to hide any specific stats with comma-se
 
 You can pass a query parameter `&show=` to show any specific additional stats with comma-separated values.
 
-> Options: `&show=contributions,all_time_contribs,reviews,discussions_started,discussions_answered,prs_merged,prs_merged_percentage,prs_authored,prs_commented,prs_reviewed,issues_authored,issues_commented`
+> Options: `&show=contributions,contributions_last_year,all_time_contribs,reviews,discussions_started,discussions_answered,prs_merged,prs_merged_percentage,prs_authored,prs_commented,prs_reviewed,issues_authored,issues_commented`
 
 ```md
-![Anurag's GitHub stats](https://github-stats-extended.vercel.app/api?username=anuraghazra&show=contributions,all_time_contribs,reviews,discussions_started,discussions_answered,prs_merged,prs_merged_percentage,prs_authored,prs_commented,prs_reviewed,issues_authored,issues_commented)
+![Anurag's GitHub stats](https://github-stats-extended.vercel.app/api?username=anuraghazra&show=contributions,contributions_last_year,all_time_contribs,reviews,discussions_started,discussions_answered,prs_merged,prs_merged_percentage,prs_authored,prs_commented,prs_reviewed,issues_authored,issues_commented)
 ```
 
 :::note
 [`contributions`](/frontend/docs/fork/#new-contributions-stat) counts contributions across all years.
+`contributions_last_year` is the commits, issues, PRs and PR reviews combined for the same window as the `commits` stat (the last year, or `commits_year` if set) — the same number GitHub's own profile page shows as "X contributions in the last year".
 [`all_time_contribs`](/frontend/docs/fork/#new-options-for-contributed-to-stats) counts repositories the user has contributed to across all years.
 The `contribs` stat under `&hide=` counts repositories the user has contributed to in the past year.
 :::
@@ -86,7 +87,7 @@ You can customize the appearance and behavior of the stats card using the [commo
 | `ring_color`<sup>1</sup>     | Color of the rank circle.                                                                                                                                                                                                                                                                                                                                                               | string (hex color)              | `2f80ed`                            |
 | `number_format`              | Switches between two available formats for displaying the card values: `short` (i.e. `6.6k`) and `long` (i.e. `6626`).                                                                                                                                                                                                                                                                  | enum                            | `short`                             |
 | `number_precision`           | Enforce the number of digits after the decimal point for `short` number format. Must be an integer between 0 and 2. Will be ignored for `long` number format.                                                                                                                                                                                                                           | integer (0, 1 or 2)             | `null`                              |
-| `show`                       | Shows [additional items](#showing-additional-individual-stats) on stats card (i.e. `all_time_contribs`, `contributions`, `reviews`, `discussions_started`, `discussions_answered`, `prs_merged` or `prs_merged_percentage`. And the following, which support the `repo` and `owner` filters: `prs_authored`, `prs_commented`, `prs_reviewed`, `issues_authored` or `issues_commented`). | string (comma-separated values) | `null`                              |
+| `show`                       | Shows [additional items](#showing-additional-individual-stats) on stats card (i.e. `all_time_contribs`, `contributions`, `contributions_last_year`, `reviews`, `discussions_started`, `discussions_answered`, `prs_merged` or `prs_merged_percentage`. And the following, which support the `repo` and `owner` filters: `prs_authored`, `prs_commented`, `prs_reviewed`, `issues_authored` or `issues_commented`). | string (comma-separated values) | `null`                              |
 | `contribs_include_own_repos` | Includes the user's own repositories when calculating the `contribs` and `all_time_contribs` stats. By default, only repositories owned by other users or organizations are counted.                                                                                                                                                                                                    | boolean                         | `false`                             |
 | `commits_year`               | Filters and counts only commits made in the specified year.                                                                                                                                                                                                                                                                                                                             | integer _(YYYY)_                | `<current year> (one year to date)` |
 

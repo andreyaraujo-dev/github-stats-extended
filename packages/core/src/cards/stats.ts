@@ -251,6 +251,7 @@ const renderStatsCard = (
     totalIssuesAuthored,
     totalIssuesCommented,
     totalContributions,
+    totalContributionsLastYear,
     rank,
   } = stats;
   const {
@@ -303,6 +304,17 @@ const renderStatsCard = (
       label: i18n.t("statcard.contributions"),
       value: totalContributions,
       id: "contributions",
+    };
+  }
+
+  if (show.includes("contributions_last_year")) {
+    STATS["contributions_last_year"] = {
+      icon: icons.contributions,
+      label: `${i18n.t(
+        "statcard.contributions-last-year",
+      )}${getTotalCommitsYearLabel(include_all_commits, commits_year, i18n)}`,
+      value: totalContributionsLastYear,
+      id: "contributions_last_year",
     };
   }
 
