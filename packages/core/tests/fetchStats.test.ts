@@ -43,6 +43,9 @@ const user_stats: QueryUser<UserInfoQuery> = {
   commits: {
     totalCommitContributions: 100,
   },
+  allContributions: {
+    contributionCalendar: { totalContributions: 200 },
+  },
   reviews: {
     totalPullRequestReviewContributions: 50,
   },
@@ -303,6 +306,7 @@ const expectedStats = (
   totalIssuesAuthored: 0,
   totalIssuesCommented: 0,
   totalContributions: 0,
+  totalContributionsLastYear: 200,
   rank: calculateRank({
     all_commits: false,
     commits: 100,
@@ -335,9 +339,6 @@ beforeEach(() => {
       if (req.query.includes("userReposContributedTo")) {
         return [200, data_repos_contributed_to];
       }
-      if (req.query.includes("contributionCalendar")) {
-        return [200, data_contributions];
-      }
       if (req.query.includes("totalCommitContributions")) {
         return [
           200,
@@ -345,6 +346,9 @@ beforeEach(() => {
             ? data_stats_with_own_repos
             : data_stats,
         ];
+      }
+      if (req.query.includes("contributionCalendar")) {
+        return [200, data_contributions];
       }
       return [200, data_repo];
     });
@@ -587,6 +591,9 @@ describe("Test fetchStats", () => {
       .post("/graphql")
       .reply(async (request: Request) => {
         const req = (await request.json()) as { query: string };
+        if (req.query.includes("totalCommitContributions")) {
+          return [200, data_stats];
+        }
         if (req.query.includes("contributionCalendar")) {
           return [
             200,
@@ -596,12 +603,7 @@ describe("Test fetchStats", () => {
             },
           ];
         }
-        return [
-          200,
-          req.query.includes("totalCommitContributions")
-            ? data_stats
-            : data_repo,
-        ];
+        return [200, data_repo];
       });
 
     await expect(
@@ -616,15 +618,13 @@ describe("Test fetchStats", () => {
       .post("/graphql")
       .reply(async (request: Request) => {
         const req = (await request.json()) as { query: string };
+        if (req.query.includes("totalCommitContributions")) {
+          return [200, data_stats];
+        }
         if (req.query.includes("contributionCalendar")) {
           return [200, { data: null, errors: [{ type: "SOME_ERROR" }] }];
         }
-        return [
-          200,
-          req.query.includes("totalCommitContributions")
-            ? data_stats
-            : data_repo,
-        ];
+        return [200, data_repo];
       });
 
     await expect(

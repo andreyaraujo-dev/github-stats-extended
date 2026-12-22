@@ -543,6 +543,9 @@ const statCardLocales = ({
       en: "Total Contributions",
       "zh-tw": "總貢獻數量",
     },
+    "statcard.contributions-last-year": {
+      en: "Contributions",
+    },
     "statcard.prs-merged": {
       en: "Total PRs Merged",
       ar: "مجموع طلبات السحب المُدمجة",

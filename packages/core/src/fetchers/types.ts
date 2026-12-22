@@ -50,7 +50,14 @@ export interface StatsData {
   totalPRsReviewed: number;
   totalIssuesAuthored: number;
   totalIssuesCommented: number;
+  /** All-time sum of `contributionCalendar.totalContributions` across every contribution year. */
   totalContributions: number;
+  /**
+   * `contributionCalendar.totalContributions` for the same window as `totalCommits` (the
+   * last year, or `commits_year` if set): commits, issues, PRs and PR reviews combined —
+   * what GitHub's own profile page shows as "X contributions in the last year".
+   */
+  totalContributionsLastYear: number;
   rank: { level: string; percentile: number };
 }
 

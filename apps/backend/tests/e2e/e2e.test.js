@@ -22,6 +22,9 @@ const STATS_MOCK_RESPONSE = {
       commits: {
         totalCommitContributions: 3,
       },
+      allContributions: {
+        contributionCalendar: { totalContributions: 4 },
+      },
       reviews: {
         totalPullRequestReviewContributions: 0,
       },

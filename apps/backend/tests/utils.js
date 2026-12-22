@@ -32,6 +32,9 @@ export const data_stats = {
       commits: {
         totalCommitContributions: 200,
       },
+      allContributions: {
+        contributionCalendar: { totalContributions: 400 },
+      },
       reviews: {
         totalPullRequestReviewContributions: 1234,
       },

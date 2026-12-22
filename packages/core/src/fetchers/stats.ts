@@ -633,6 +633,7 @@ const fetchStats = async (
     totalIssuesAuthored: 0,
     totalIssuesCommented: 0,
     totalContributions: 0,
+    totalContributionsLastYear: 0,
     rank: { level: "C", percentile: 100 },
   };
   const affiliations = parseOwnerAffiliations(ownerAffiliations);
@@ -693,6 +694,8 @@ const fetchStats = async (
   } else {
     stats.totalCommits = user.commits.totalCommitContributions;
   }
+  stats.totalContributionsLastYear =
+    user.allContributions.contributionCalendar.totalContributions;
   const repoUserStats = await fetchRepoUserStats(
     username,
     repo,

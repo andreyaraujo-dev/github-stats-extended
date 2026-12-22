@@ -55,6 +55,7 @@ export type UserInfoQuery = {
     name: string | null;
     login: string;
     commits: { totalCommitContributions: number };
+    allContributions: { contributionCalendar: { totalContributions: number } };
     reviews: { totalPullRequestReviewContributions: number };
     repositoriesContributedTo: { totalCount: number };
     pullRequests: { totalCount: number };
@@ -133,6 +134,11 @@ query userInfo($login: String!, $after: String, $includeMergedPullRequests: Bool
     login
     commits: contributionsCollection(from: $startTime) {
       totalCommitContributions
+    }
+    allContributions: contributionsCollection(from: $startTime) {
+      contributionCalendar {
+        totalContributions
+      }
     }
     reviews: contributionsCollection {
       totalPullRequestReviewContributions

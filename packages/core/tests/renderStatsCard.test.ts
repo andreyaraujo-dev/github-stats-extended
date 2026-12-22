@@ -27,6 +27,7 @@ const stats: StatsData = {
   totalIssuesAuthored: 100,
   totalIssuesCommented: 100,
   totalContributions: 5000,
+  totalContributionsLastYear: 981,
   rank: { level: "A+", percentile: 40 },
 };
 
@@ -58,6 +59,9 @@ describe("Test renderStatsCard", () => {
       screen.queryByTestId("prs_merged_percentage"),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("contributions")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("contributions_last_year"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByTestId("all_time_contribs")).not.toBeInTheDocument();
   });
 
@@ -144,6 +148,28 @@ describe("Test renderStatsCard", () => {
     });
 
     expect(screen.getByTestId("contributions").textContent).toBe("5k");
+  });
+
+  it("should show contributions_last_year stat when included in show list", () => {
+    document.body.innerHTML = renderStatsCard(stats, {
+      show: ["contributions_last_year"],
+    });
+
+    expect(screen.getByTestId("contributions_last_year").textContent).toBe(
+      "981",
+    );
+  });
+
+  it("should label contributions_last_year with the selected year", () => {
+    document.body.innerHTML = renderStatsCard(stats, {
+      show: ["contributions_last_year"],
+      commits_year: 2023,
+    });
+
+    const label = document.querySelector(
+      '[data-testid="contributions_last_year"]',
+    )?.previousElementSibling?.textContent;
+    expect(label).toBe("Contributions (2023):");
   });
 
   it("should show all_time_contribs stat when included in show list", () => {

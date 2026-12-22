@@ -47,6 +47,11 @@ query userInfo(
     commits: contributionsCollection(from: $startTime) {
       totalCommitContributions
     }
+    allContributions: contributionsCollection(from: $startTime) {
+      contributionCalendar {
+        totalContributions
+      }
+    }
     reviews: contributionsCollection {
       totalPullRequestReviewContributions
     }
