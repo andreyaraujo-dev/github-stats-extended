@@ -4,7 +4,8 @@
     {
       "src": "^/api(?:/(pin|top-langs|gist|wakatime))?/?$",
       "caseSensitive": true,
-      "dest": "/isr?__card=$1"
+      "dest": "/isr?__card=$1",
+      "check": true
     }
   ]
 }
