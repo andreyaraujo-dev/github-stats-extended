@@ -4,21 +4,31 @@
  * The `app` service (this project's container, both `/frontend` and `/api`) is reached
  * through the `app` binding declared on this service in the root `vercel.json`. The
  * binding resolves to the right deployment automatically, so there is no need to pick
- * between a production and a preview host here.
+ * between a production and a preview host here. Any trailing slash is stripped, since
+ * the bound URL is concatenated with a leading-slash path.
+ *
+ * @returns {string | null} The bound URL, with no trailing slash, or `null` if unresolved.
  */
-const getAppUrl = () => process.env["APP_URL"] || null;
+const getAppUrl = () => {
+  const url = process.env["APP_URL"];
+  return url ? url.replace(/\/+$/, "") : null;
+};
 
 /**
  * fly.io deployment that receives `FLY_SHARE` of production card requests, if set.
  * This only makes sense for whoever operates that specific fly.io deployment, so a
  * fork or self-hosted copy of this project must opt in explicitly: left unset, no
  * request is ever routed to fly.io, regardless of `FLY_SHARE`.
+ *
+ * @returns {string | null} The configured fly.io host, or `null` if unset.
  */
 const getFlyHost = () => process.env["FLY_HOST"] || null;
 
 /**
  * Share of production card requests (0 to 1) that are randomly routed to fly.io.
  * Defaults to 0 (disabled) for the same reason as `FLY_HOST` above.
+ *
+ * @returns {number} The configured share, or 0 if unset.
  */
 const getFlyShare = () => Number(process.env["FLY_SHARE"] ?? 0);
 

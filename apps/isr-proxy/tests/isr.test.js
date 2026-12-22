@@ -93,6 +93,13 @@ describe("getUpstreamUrl", () => {
     expect(getUpstreamUrl("/isr?username=x&__card=pin")).toBeNull();
   });
 
+  it("strips a trailing slash from a bound APP_URL", () => {
+    vi.stubEnv("APP_URL", `${APP_URL}/`);
+    expect(getUpstreamUrl("/isr?username=x&__card=pin")).toBe(
+      `${APP_URL}/api/pin?username=x`,
+    );
+  });
+
   it("omits the query string if only internal parameters are present", () => {
     expect(getUpstreamUrl("/isr?__card=")).toBe(`${APP_URL}/api`);
   });
