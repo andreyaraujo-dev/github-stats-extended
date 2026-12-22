@@ -9,13 +9,18 @@
 const getAppUrl = () => process.env["APP_URL"] || null;
 
 /**
- * fly.io deployment that receives `FLY_SHARE` of production card requests. Preview
- * deployments are always served by the bound container instead.
+ * fly.io deployment that receives `FLY_SHARE` of production card requests, if set.
+ * This only makes sense for whoever operates that specific fly.io deployment, so a
+ * fork or self-hosted copy of this project must opt in explicitly: left unset, no
+ * request is ever routed to fly.io, regardless of `FLY_SHARE`.
  */
-const FLY_HOST = "gh-stats-extended.fly.dev";
+const getFlyHost = () => process.env["FLY_HOST"] || null;
 
-/** Share of production card requests (0 to 1) that are randomly routed to fly.io. */
-const FLY_SHARE = 1;
+/**
+ * Share of production card requests (0 to 1) that are randomly routed to fly.io.
+ * Defaults to 0 (disabled) for the same reason as `FLY_HOST` above.
+ */
+const getFlyShare = () => Number(process.env["FLY_SHARE"] ?? 0);
 
 /** Allowed `__card` values. Set in `../../config.json`. */
 const CARDS = new Set(["", "pin", "top-langs", "gist", "wakatime"]);
@@ -39,12 +44,13 @@ const FORWARDED_RESPONSE_HEADERS = [
  *
  * @param {boolean} useFly Whether to target fly.io instead of the bound container.
  * @returns {string | null} The base URL, or `null` if `useFly` is set outside production,
- *   or the `app` binding has not resolved to a URL.
+ *   `FLY_HOST` is not configured, or the `app` binding has not resolved to a URL.
  */
 const resolveBaseUrl = (useFly) => {
   if (useFly) {
-    return process.env["VERCEL_ENV"] === "production"
-      ? `https://${FLY_HOST}`
+    const flyHost = getFlyHost();
+    return flyHost !== null && process.env["VERCEL_ENV"] === "production"
+      ? `https://${flyHost}`
       : null;
   }
   return getAppUrl();
@@ -57,8 +63,8 @@ const resolveBaseUrl = (useFly) => {
  * container stores exactly the URL the client requested for `/api/repeat-recent`.
  *
  * @param {string} requestUrl Path and query of the incoming request, e.g. `/isr?username=x&__card=pin`.
- * @param {boolean} [useFly] Whether to target the fly.io deployment (see `FLY_HOST`)
- *   instead of the bound container.
+ * @param {boolean} [useFly] Whether to target the fly.io deployment (see `FLY_HOST`
+ *   env var) instead of the bound container.
  * @returns {string | null} The upstream URL, or `null` if `__card` is missing or
  *   unknown, or if there is no base URL to target (see `resolveBaseUrl`).
  */
@@ -104,8 +110,8 @@ const fetchUpstream = async (url, headers) => {
 /**
  * Prerender function handler: fetches the card from the container and returns it.
  *
- * For production, `FLY_SHARE` of the requests are sent to fly.io; if that fails or
- * returns HTTP 5xx, the bound container is used instead.
+ * In production, with `FLY_HOST` configured, `FLY_SHARE` of the requests are sent to
+ * fly.io instead; if that fails or returns HTTP 5xx, the bound container is used.
  *
  * @param {import("node:http").IncomingMessage} req The request.
  * @param {import("node:http").ServerResponse} res The response.
@@ -131,7 +137,7 @@ export default async (req, res) => {
   /** @type {{ upstream: Response, body: Buffer } | undefined} */
   let result;
   const flyUrl =
-    Math.random() < FLY_SHARE ? getUpstreamUrl(req.url ?? "", true) : null;
+    Math.random() < getFlyShare() ? getUpstreamUrl(req.url ?? "", true) : null;
   if (flyUrl !== null) {
     try {
       const flyResult = await fetchUpstream(flyUrl, headers);
