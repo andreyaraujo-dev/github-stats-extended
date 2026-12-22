@@ -174,10 +174,11 @@ If you handle a large number of requests, the `/api/repeat-recent` endpoint may 
 
 If you handle a large number of requests, a persistent server-side cache for generated cards might significantly reduce your hosting cost. This persistent cache is also necessary if you want to benefit from [proactive card regeneration](/frontend/docs/fork/#improved-performance-and-latency). Our ISR Proxy provides this functionality by caching generated cards in Vercel's durable [ISR cache](https://vercel.com/docs/incremental-static-regeneration) for the duration specified in the proxy.
 
-1. In [`apps/isr-proxy/`](https://github.com/stats-organization/github-stats-extended/tree/master/apps/isr-proxy), replace the hard-coded domains `github-stats-extended-internal.vercel.app` and `gh-stats-extended.fly.dev` with the domain of your GitHub-Stats-Extended instance. If you also use a preview deployment, replace `github-stats-extended-internal-preview.vercel.app` and `github-stats-extended-preview.vercel.app` as well.
-2. Create a second Vercel project from the same repository. Set `Root Directory` to `apps/isr-proxy` and `Application Preset` to `Other`.
-3. In your GitHub-Stats-Extended instance, set `REPEAT_BASE_URL` (see [Available environment variables](#available-environment-variables)) to your ISR Proxy's domain, so that proactive regeneration refreshes the proxy's cache. If present, point `OAUTH_REDIRECT_URI` at this domain as well.
-4. Request all cards from your proxy's domain, not directly from your GitHub-Stats-Extended instance.
+The root [`vercel.json`](https://github.com/stats-organization/github-stats-extended/blob/master/vercel.json) already declares [`apps/isr-proxy/`](https://github.com/stats-organization/github-stats-extended/tree/master/apps/isr-proxy) as a service of the same Vercel project, bound to the container, so it is deployed and wired up automatically as long as your project's `Root Directory` is the repository root (`.`) — no second project or hard-coded domain needed.
+
+The one exception is the fly.io fallback in `apps/isr-proxy/.vercel/output/functions/isr.func/index.mjs` (`FLY_HOST`/`FLY_SHARE`): that is specific to our own `gh-stats-extended.fly.dev` deployment. Set `FLY_SHARE` to `0` (or remove that fallback) unless you have your own fly.io deployment to share production traffic with.
+
+Request all cards from your instance's domain as usual; the `/api*` routes are rewritten to the ISR Proxy automatically.
 
 ##### Use your own OAuth App
 
@@ -274,7 +275,7 @@ GitHub Stats Extended provides several environment variables that can be used to
     </tr>
     <tr>
       <td><code>REPEAT_BASE_URL</code></td>
-      <td>Domain from which your cards are requested. Only relevant if you use <a href="/frontend/docs/fork/#improved-performance-and-latency">proactive regeneration</a>. Defaults to Vercel's <code>VERCEL_BRANCH_URL</code>. Set to a different value when a proxy such as the <a href="#cache-cards-with-an-isr-proxy">ISR proxy</a> sits in front of your instance.</td>
+      <td>Domain from which your cards are requested. Only relevant if you use <a href="/frontend/docs/fork/#improved-performance-and-latency">proactive regeneration</a>. Defaults to Vercel's <code>VERCEL_BRANCH_URL</code>, which is also where the <a href="#cache-cards-with-an-isr-proxy">ISR proxy</a> service answers, since it shares the same project and domain.</td>
       <td>A domain (e.g. <code>your-project.vercel.app</code>)</td>
     </tr>
   </tbody>
