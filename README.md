@@ -1,116 +1,103 @@
-<div align="center">
-  <img src="docs/appIcon.svg" width="100px" alt="GitHub Stats Extended Logo" />
-  <h1>GitHub Stats Extended</h1>
-  <p>Dynamically generate GitHub stats for your READMEs.</p>
-<a href="https://github-stats-extended.vercel.app/api?username=anuraghazra">
-  <picture>
-    <source
-      srcset="https://github-stats-extended.vercel.app/api?username=anuraghazra&theme=dark_github"
-      media="(prefers-color-scheme: dark)"
-    />
-    <img src="https://github-stats-extended.vercel.app/api?username=anuraghazra&theme=light_github" />
-  </picture>
-</a>
-</div>
+# GitHub Stats Extended
 
-GitHub-Stats-Extended is the [extended, actively maintained successor](https://github-stats-extended.vercel.app/frontend/docs/fork/) of [github-readme-stats](https://github.com/anuraghazra/github-readme-stats). It generates [various stats cards](#card-types) about your GitHub contributions, your top languages and more. You can [customize](#documentation) the cards via multiple parameters.
+Your GitHub stats and contribution streak in **one image**, for your profile README.
 
-## Table of Contents
+![GitHub stats](https://github-stats-extended-five-azure.vercel.app/api?username=andreyaraujo-dev)
 
-- [Quick Start](#quick-start)
-- [Migration from github-readme-stats](#migration-from-github-readme-stats)
-- [Card Types](#card-types)
-- [Documentation](#documentation)
-- [Acknowledgements](#acknowledgements)
-- [Contributing](#contributing)
+## Usage
 
-## Quick Start
-
-Copy and paste this into your markdown, then change the `?username=` value to your GitHub username:
+Paste this into your README and replace the username:
 
 ```md
-[![Anurag's GitHub stats](https://github-stats-extended.vercel.app/api?username=anuraghazra)](https://github.com/stats-organization/github-stats-extended)
+![GitHub stats](https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME)
 ```
 
-As a more comfortable alternative, use the [card wizard](https://github-stats-extended.vercel.app/frontend) to configure your card visually. Then copy the generated markdown into your [GitHub profile README](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme#adding-a-profile-readme).
+The image is generated on every request. Nothing is cached, so it always shows the current numbers.
 
-## Migration from github-readme-stats
+## Options
 
-To migrate from [github-readme-stats](https://github.com/anuraghazra/github-readme-stats) you only need to change the domain from `github-readme-stats.vercel.app` to `github-stats-extended.vercel.app`:
+Add them to the URL as query parameters, e.g. `&theme=dracula&hide=issues,contribs`.
 
-```diff
-- https://github-readme-stats.vercel.app/api?username=octocat&theme=radical
-+ https://github-stats-extended.vercel.app/api?username=octocat&theme=radical
+| Parameter       | Description                                                                     | Default                 |
+| --------------- | ------------------------------------------------------------------------------- | ----------------------- |
+| `username`      | GitHub username (**required**)                                                  |                         |
+| `theme`         | One of the [themes](#themes)                                                    | `default`               |
+| `timezone`      | Decides when a new day starts for the current streak, e.g. `America/Sao_Paulo`  | `UTC`                   |
+| `custom_title`  | Title of the stats panel                                                        | `<name>'s GitHub Stats` |
+| `hide`          | Comma-separated rows to hide: `stars,contributions,commits,prs,issues,contribs` |                         |
+| `hide_rank`     | `true` hides the rank circle                                                    | `false`                 |
+| `hide_border`   | `true` hides the border and the divider                                         | `false`                 |
+| `border_radius` | Corner radius, 0 to 50                                                          | `6`                     |
+| `title_color`   | Title                                                                           | from theme              |
+| `text_color`    | Text                                                                            | from theme              |
+| `icon_color`    | Icons and separators                                                            | from theme              |
+| `bg_color`      | Background                                                                      | from theme              |
+| `panel_color`   | Background of the two inner panels                                              | tint of `text_color`    |
+| `border_color`  | Border and divider                                                              | from theme              |
+| `ring_color`    | Rank circle and current streak                                                  | `title_color`           |
+| `fire_color`    | Flame of the current streak                                                     | from theme              |
+
+Colors are hex values without `#`, optionally with alpha: `fff`, `0d1117`, `0d111780`.
+
+To follow the light or dark mode of the visitor:
+
+```html
+<picture>
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="
+      https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME&theme=light_github
+    "
+  />
+  <img
+    src="https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME"
+    alt="GitHub stats"
+  />
+</picture>
 ```
 
-GitHub-Stats-Extended aims to be fully compatible with github-readme-stats. For details see [Compatibility Notes](https://github-stats-extended.vercel.app/frontend/docs/fork/#compatibility-notes).
+### Themes
 
-## Card Types
+`default`, `light`, `light_github`, `dark_github`, `transparent`, `shadow_red`, `shadow_green`, `shadow_blue`, `dark`, `radical`, `merko`, `gruvbox`, `gruvbox_light`, `tokyonight`, `onedark`, `cobalt`, `synthwave`, `highcontrast`, `dracula`, `prussian`, `monokai`, `vue`, `vue-dark`, `shades-of-purple`, `nightowl`, `buefy`, `blue-green`, `algolia`, `great-gatsby`, `darcula`, `bear`, `solarized-dark`, `solarized-light`, `chartreuse-dark`, `nord`, `gotham`, `material-palenight`, `graywhite`, `vision-friendly-dark`, `ayu-mirage`, `midnight-purple`, `calm`, `flag-india`, `omni`, `react`, `jolly`, `maroongold`, `yeblu`, `blueberry`, `slateorange`, `kacho_ga`, `outrun`, `ocean_dark`, `city_lights`, `github_dark`, `github_dark_dimmed`, `discord_old_blurple`, `aura_dark`, `panda`, `noctis_minimus`, `swift`, `aura`, `apprentice`, `moltack`, `codeSTACKr`, `rose_pine`, `catppuccin_latte`, `catppuccin_mocha`, `date_night`, `one_dark_pro`, `rose`, `holi`, `neon`, `blue_navy`, `calm_pink`
 
-- Show your GitHub statistics:
+## Deploy your own
 
-  <picture>
-    <source
-      srcset="https://github-stats-extended.vercel.app/api?username=anuraghazra&theme=dark_github"
-      media="(prefers-color-scheme: dark)"
-    />
-    <img src="https://github-stats-extended.vercel.app/api?username=anuraghazra&theme=light_github" alt="Anurag's GitHub stats" />
-  </picture>
+All users of an instance share the rate limit of its GitHub token: 5,000 points per hour, of which an image takes about 3 to 5. If you expect many views, run your own instance:
 
-- ...your top languages...:
+1. Create a [classic GitHub token](https://github.com/settings/tokens/new?scopes=read:user&description=github-stats-extended) with the `read:user` scope. If it is your own token, your commits to private repositories are counted too. Only totals are ever shown.
+2. [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fandreyaraujo-dev%2Fgithub-stats-extended&env=PAT_1&envDescription=GitHub%20token%20with%20the%20read%3Auser%20scope) and set the token as `PAT_1`.
 
-  <picture>
-    <source
-      srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=anuraghazra&langs_count=4&theme=dark_github"
-      media="(prefers-color-scheme: dark)"
-    />
-    <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=anuraghazra&langs_count=4&theme=light_github" alt="Top Langs" />
-  </picture>
+To spread the load, add tokens of other accounts as `PAT_2`, `PAT_3` and so on.
 
-- ...and development time:
+## Good to know
 
-  <a href="https://wakatime.com/@alan">
-    <picture>
-      <source
-        srcset="https://github-stats-extended.vercel.app/api/wakatime?username=alan&langs_count=6&theme=dark_github"
-        media="(prefers-color-scheme: dark)"
-      />
-      <img src="https://github-stats-extended.vercel.app/api/wakatime?username=alan&langs_count=6&theme=light_github" alt="Alan's WakaTime stats" />
-    </picture>
-  </a>
+- "Last year" means the last 12 months, as on your GitHub profile.
+- Private contributions only count if you [show them on your profile](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements).
+- Stars are summed over your 100 most starred repositories.
+- The current streak survives until a full day passes without contributions.
 
-- Pin more than 6 repos in your GitHub profile:
+## Development
 
-  <a href="https://github.com/anuraghazra/github-readme-stats">
-    <picture>
-      <source
-        srcset="https://github-stats-extended.vercel.app/api/pin/?username=anuraghazra&repo=github-readme-stats&theme=dark_github_repocard"
-        media="(prefers-color-scheme: dark)"
-      />
-      <img src="https://github-stats-extended.vercel.app/api/pin/?username=anuraghazra&repo=github-readme-stats&theme=light_github_repocard" alt="Readme Card" />
-    </picture>
-  </a>
+Needs Node.js 24 and pnpm.
 
-- Pin Gists in your GitHub profile:
+```sh
+pnpm install
+cp .env.example .env # and add your token
+pnpm dev             # http://localhost:3000/api?username=octocat
+pnpm test
+pnpm typecheck
+```
 
-  <a href="https://gist.github.com/Yizack/bbfce31e0217a3689c8d961a356cb10d">
-    <picture>
-      <source
-        srcset="https://github-stats-extended.vercel.app/api/gist?id=bbfce31e0217a3689c8d961a356cb10d&theme=dark_github_repocard"
-        media="(prefers-color-scheme: dark)"
-      />
-      <img src="https://github-stats-extended.vercel.app/api/gist?id=bbfce31e0217a3689c8d961a356cb10d&theme=light_github_repocard" alt="Gist Card" />
-    </picture>
-  </a>
+| File             | Purpose             |
+| ---------------- | ------------------- |
+| `api/index.ts`   | Vercel function     |
+| `src/handler.ts` | Request in, SVG out |
+| `src/github.ts`  | GitHub API requests |
+| `src/streak.ts`  | Streak calculation  |
+| `src/rank.ts`    | Rank calculation    |
+| `src/options.ts` | Query parameters    |
+| `src/card.ts`    | SVG rendering       |
 
-- Customize all the cards:
+## Credits
 
-  [![Anurag's GitHub stats](https://github-stats-extended.vercel.app/api/?username=anuraghazra&show_icons=true&theme=calm&rank_icon=github&include_all_commits=true&custom_title=Anurag's+Stats&disable_animations=true&number_format=long&show=prs_merged_percentage,prs_reviewed)](https://github-stats-extended.vercel.app/api/?username=anuraghazra&show_icons=true&theme=calm&rank_icon=github&include_all_commits=true&custom_title=Anurag's+Stats&disable_animations=true&number_format=long&show=prs_merged_percentage,prs_reviewed)
-
-## Documentation
-
-The [card wizard](https://github-stats-extended.vercel.app/frontend) offers some essential customization options. For more advanced customization and other project info check out the [documentation](https://github-stats-extended.vercel.app/frontend/docs/cards/stats/).
-
-## Acknowledgements
-
-This project is based on [github-readme-stats](https://github.com/anuraghazra/github-readme-stats). The card wizard is based on [GitHub Trends](https://github.com/avgupta456/github-trends). Big thanks to [@anuraghazra](https://github.com/anuraghazra), [@avgupta456](https://github.com/avgupta456), [@rickstaa](https://github.com/rickstaa), [@qwerty541](https://github.com/qwerty541) and everyone else who worked on these projects! ❤️
+Derived from [github-stats-extended](https://github.com/stats-organization/github-stats-extended) and [github-readme-stats](https://github.com/anuraghazra/github-readme-stats). [MIT license](LICENSE).

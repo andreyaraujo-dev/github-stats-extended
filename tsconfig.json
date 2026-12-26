@@ -1,4 +1,16 @@
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
-  "extends": "./tsconfig.base.json"
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["api", "src", "tests", "dev.ts"]
 }
