@@ -23,17 +23,16 @@ Add them to the URL as query parameters, e.g. `&theme=dracula&hide=issues,contri
 | `username`      | GitHub username (**required**)                                                  |                         |
 | `theme`         | One of the [themes](#themes)                                                    | `default`               |
 | `timezone`      | Decides when a new day starts for the current streak, e.g. `America/Sao_Paulo`  | `UTC`                   |
-| `custom_title`  | Title of the stats panel                                                        | `<name>'s GitHub Stats` |
+| `custom_title`  | Title of the card                                                               | `<name>'s GitHub Stats` |
 | `hide`          | Comma-separated rows to hide: `stars,contributions,commits,prs,issues,contribs` |                         |
 | `hide_rank`     | `true` hides the rank circle                                                    | `false`                 |
-| `hide_border`   | `true` hides the border and the divider                                         | `false`                 |
+| `hide_border`   | `true` hides the border                                                         | `false`                 |
 | `border_radius` | Corner radius, 0 to 50                                                          | `6`                     |
 | `title_color`   | Title                                                                           | from theme              |
 | `text_color`    | Text                                                                            | from theme              |
-| `icon_color`    | Icons and separators                                                            | from theme              |
+| `icon_color`    | Icons                                                                           | from theme              |
 | `bg_color`      | Background                                                                      | from theme              |
-| `panel_color`   | Background of the two inner panels                                              | tint of `text_color`    |
-| `border_color`  | Border and divider                                                              | from theme              |
+| `border_color`  | Border                                                                          | from theme              |
 | `ring_color`    | Rank circle and current streak                                                  | `title_color`           |
 | `fire_color`    | Flame of the current streak                                                     | from theme              |
 

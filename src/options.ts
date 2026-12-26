@@ -18,7 +18,6 @@ export interface Colors {
   text: string;
   icon: string;
   background: string;
-  panel: string;
   border: string;
   ring: string;
   fire: string;
@@ -79,16 +78,12 @@ export function parseStyle(params: URLSearchParams): CardStyle {
   const title = color("title_color") ?? theme.title_color;
   const text = color("text_color") ?? theme.text_color;
   const icon = color("icon_color") ?? theme.icon_color;
-  const customBackground = color("bg_color");
-  // the theme's panel color only suits the theme's own background
-  const themePanel = customBackground ? undefined : theme.panel_color;
 
   const colors: Colors = {
     title,
     text,
     icon,
-    background: customBackground ?? theme.bg_color,
-    panel: color("panel_color") ?? themePanel ?? withAlpha(text, "0d"),
+    background: color("bg_color") ?? theme.bg_color,
     border:
       color("border_color") ?? theme.border_color ?? withAlpha(text, "33"),
     ring:

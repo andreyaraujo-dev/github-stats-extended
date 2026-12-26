@@ -3,8 +3,6 @@ export interface Theme {
   text_color: string;
   icon_color: string;
   bg_color: string;
-  /** Inner panels. Defaults to a subtle tint of `text_color`. */
-  panel_color?: string;
   /** Defaults to a translucent `text_color`. */
   border_color?: string;
   /** Defaults to `title_color`. */
@@ -20,7 +18,6 @@ export const themes: Record<string, Theme> = {
     text_color: "f4f6fb",
     icon_color: "9d7bff",
     bg_color: "0d1117",
-    panel_color: "080a0f",
     border_color: "3d444d",
     ring_color: "70a0ff",
     fire_color: "79e6b5",
