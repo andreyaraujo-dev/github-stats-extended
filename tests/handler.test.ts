@@ -36,6 +36,8 @@ it("renders all stats and the streak in one image", async () => {
     ">Dec 30, 2025 - Present<",
     ">Dec 25 - Dec 26<",
     ">Dec 30, 2025 - Jan 1<",
+    ">Rank<",
+    ">Current streak<",
   ]) {
     expect(svg).toContain(text);
   }
@@ -56,9 +58,9 @@ it("omits hidden parts", async () => {
   const svg = await (
     await get("username=octocat&hide=stars&hide_rank=true")
   ).text();
-  expect(svg).not.toContain("Total Stars Earned");
-  expect(svg).not.toContain('class="rank');
-  expect(svg).toContain("Total PRs");
+  expect(svg).not.toContain("Total stars");
+  expect(svg).not.toContain(">Rank<");
+  expect(svg).toContain("Pull requests");
 });
 
 it("escapes user-controlled text", async () => {
