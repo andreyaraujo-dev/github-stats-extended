@@ -1,23 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { parseStyle, parseTimeZone, parseUsername } from "../src/options.js";
+import { getUsername, parseStyle, parseTimeZone } from "../src/options.js";
 import { themes } from "../src/themes.js";
 
 const params = (query: string) => new URLSearchParams(query);
 
-describe("parseUsername", () => {
-  it("accepts valid usernames", () => {
-    expect(parseUsername(params("username=andreyaraujo-dev"))).toBe(
+describe("getUsername", () => {
+  it("reads GITHUB_USERNAME", () => {
+    expect(getUsername({ GITHUB_USERNAME: " andreyaraujo-dev " })).toBe(
       "andreyaraujo-dev",
     );
   });
 
-  it.each(["", "username=", "username=a%20b", "username=-a", "username=a/b"])(
-    "rejects %j",
-    (query) => {
-      expect(() => parseUsername(params(query))).toThrow();
-    },
-  );
+  it.each([undefined, "", "a b", "-a", "a/b"])("rejects %j", (value) => {
+    expect(() => getUsername({ GITHUB_USERNAME: value })).toThrow(
+      "GITHUB_USERNAME",
+    );
+  });
 });
 
 describe("parseTimeZone", () => {

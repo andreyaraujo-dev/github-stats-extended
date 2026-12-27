@@ -36,19 +36,27 @@ export interface CardStyle {
 const USERNAME = /^[a-z\d](?:[a-z\d_-]{0,38})$/i;
 const HEX_COLOR = /^(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 
+/** Keeps the response small, whatever the URL asks for. */
+const MAX_TITLE_LENGTH = 100;
+
 /** Makes a hex color translucent, unless it already carries its own alpha. */
 function withAlpha(hex: string, alpha: string): string {
   const full = hex.length <= 4 ? hex.replace(/./g, "$&$&") : hex;
   return full.length === 6 ? full + alpha : full;
 }
 
-export function parseUsername(params: URLSearchParams): string {
-  const username = params.get("username")?.trim();
+/**
+ * An instance only ever shows its owner, so that nobody else can spend its
+ * Vercel quota and GitHub rate limit on their own card. It is therefore read
+ * from the environment and never from the URL.
+ */
+export function getUsername(env = process.env): string {
+  const username = env["GITHUB_USERNAME"]?.trim();
   if (!username) {
-    throw new CardError("Add ?username=YOUR_GITHUB_USERNAME to the URL");
+    throw new CardError("No GitHub user configured, set GITHUB_USERNAME");
   }
   if (!USERNAME.test(username)) {
-    throw new CardError("Invalid GitHub username");
+    throw new CardError("GITHUB_USERNAME is not a valid GitHub username");
   }
   return username;
 }
@@ -100,6 +108,7 @@ export function parseStyle(params: URLSearchParams): CardStyle {
     hideBorder: params.get("hide_border") === "true",
     hideRank: params.get("hide_rank") === "true",
     borderRadius: Number.isNaN(radius) ? 6 : Math.min(Math.max(radius, 0), 50),
-    customTitle: params.get("custom_title")?.trim() || null,
+    customTitle:
+      params.get("custom_title")?.trim().slice(0, MAX_TITLE_LENGTH) || null,
   };
 }

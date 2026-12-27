@@ -1,7 +1,7 @@
 import { renderCard, renderError } from "./card.js";
 import { CardError } from "./errors.js";
 import { fetchGitHubData } from "./github.js";
-import { parseStyle, parseTimeZone, parseUsername } from "./options.js";
+import { getUsername, parseStyle, parseTimeZone } from "./options.js";
 import { calculateRank } from "./rank.js";
 import { calculateStreaks, todayIn } from "./streak.js";
 
@@ -17,6 +17,10 @@ function svgResponse(svg: string): Response {
       "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
       Pragma: "no-cache",
       Expires: "0",
+      // the SVG may only style itself, also when it is opened directly
+      "Content-Security-Policy":
+        "default-src 'none'; style-src 'unsafe-inline'",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -26,7 +30,7 @@ export async function handleRequest(request: Request): Promise<Response> {
   const style = parseStyle(params);
 
   try {
-    const username = parseUsername(params);
+    const username = getUsername();
     const today = todayIn(parseTimeZone(params));
     const { stats, days } = await fetchGitHubData(username);
 
