@@ -2,25 +2,37 @@
 
 Your GitHub stats and contribution streak in **one image**, for your profile README.
 
-![GitHub stats](https://github-stats-extended-five-azure.vercel.app/api?username=andreyaraujo-dev)
+![GitHub stats](https://github-stats-extended-five-azure.vercel.app/api)
 
-## Usage
+**Each instance shows a single user**, the one in its `GITHUB_USERNAME` environment variable. The address above only ever shows my stats: to get your own card, [deploy your own](#deploy-your-own). It is free.
 
-Paste this into your README and replace the username:
+## Deploy your own
 
-```md
-![GitHub stats](https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME)
-```
+1. [Fork this repository](https://github.com/andreyaraujo-dev/github-stats-extended/fork).
+2. Create a [classic GitHub token](https://github.com/settings/tokens/new?scopes=read:user&description=github-stats-extended) with the `read:user` scope.
+3. [Import your fork into Vercel](https://vercel.com/new) and set these environment variables before deploying:
+
+   | Variable          | Value                               |
+   | ----------------- | ----------------------------------- |
+   | `GITHUB_USERNAME` | Your GitHub username (**required**) |
+   | `PAT_1`           | The token from step 2               |
+
+4. Paste this into your profile README, with the domain Vercel gave you:
+
+   ```md
+   ![GitHub stats](https://YOUR_PROJECT.vercel.app/api)
+   ```
+
+Changes to environment variables only apply after a redeploy. To get updates, use **Sync fork** on GitHub.
 
 The image is generated on every request. Nothing is cached, so it always shows the current numbers.
 
 ## Options
 
-Add them to the URL as query parameters, e.g. `&theme=dracula&hide=issues,contribs`.
+Add them to the URL as query parameters, e.g. `?theme=dracula&hide=issues,contribs`. The user is not one of them.
 
 | Parameter       | Description                                                                     | Default                 |
 | --------------- | ------------------------------------------------------------------------------- | ----------------------- |
-| `username`      | GitHub username (**required**)                                                  |                         |
 | `theme`         | One of the [themes](#themes)                                                    | `default`               |
 | `timezone`      | Decides when a new day starts for the current streak, e.g. `America/Sao_Paulo`  | `UTC`                   |
 | `custom_title`  | Title of the card                                                               | `<name>'s GitHub Stats` |
@@ -44,14 +56,9 @@ To follow the light or dark mode of the visitor:
 <picture>
   <source
     media="(prefers-color-scheme: light)"
-    srcset="
-      https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME&theme=light_github
-    "
+    srcset="https://YOUR_PROJECT.vercel.app/api?theme=light_github"
   />
-  <img
-    src="https://github-stats-extended-five-azure.vercel.app/api?username=YOUR_USERNAME"
-    alt="GitHub stats"
-  />
+  <img src="https://YOUR_PROJECT.vercel.app/api" alt="GitHub stats" />
 </picture>
 ```
 
@@ -59,14 +66,12 @@ To follow the light or dark mode of the visitor:
 
 `default`, `light`, `light_github`, `dark_github`, `transparent`, `shadow_red`, `shadow_green`, `shadow_blue`, `dark`, `radical`, `merko`, `gruvbox`, `gruvbox_light`, `tokyonight`, `onedark`, `cobalt`, `synthwave`, `highcontrast`, `dracula`, `prussian`, `monokai`, `vue`, `vue-dark`, `shades-of-purple`, `nightowl`, `buefy`, `blue-green`, `algolia`, `great-gatsby`, `darcula`, `bear`, `solarized-dark`, `solarized-light`, `chartreuse-dark`, `nord`, `gotham`, `material-palenight`, `graywhite`, `vision-friendly-dark`, `ayu-mirage`, `midnight-purple`, `calm`, `flag-india`, `omni`, `react`, `jolly`, `maroongold`, `yeblu`, `blueberry`, `slateorange`, `kacho_ga`, `outrun`, `ocean_dark`, `city_lights`, `github_dark`, `github_dark_dimmed`, `discord_old_blurple`, `aura_dark`, `panda`, `noctis_minimus`, `swift`, `aura`, `apprentice`, `moltack`, `codeSTACKr`, `rose_pine`, `catppuccin_latte`, `catppuccin_mocha`, `date_night`, `one_dark_pro`, `rose`, `holi`, `neon`, `blue_navy`, `calm_pink`
 
-## Deploy your own
+## Security and limits
 
-All users of an instance share the rate limit of its GitHub token: 5,000 points per hour, of which an image takes about 3 to 5. If you expect many views, run your own instance:
-
-1. Create a [classic GitHub token](https://github.com/settings/tokens/new?scopes=read:user&description=github-stats-extended) with the `read:user` scope. If it is your own token, your commits to private repositories are counted too. Only totals are ever shown.
-2. [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fandreyaraujo-dev%2Fgithub-stats-extended&env=PAT_1&envDescription=GitHub%20token%20with%20the%20read%3Auser%20scope) and set the token as `PAT_1`.
-
-To spread the load, add tokens of other accounts as `PAT_2`, `PAT_3` and so on.
+- Keep tokens in Vercel's environment variables, never in the repository. `read:user` is the only scope needed.
+- With your own token, your contributions to private repositories are counted too. Only totals are shown, but anyone with the address of your card can see them.
+- The address is public, and every request runs the function and takes about 3 to 5 of the 5,000 points GitHub allows a token per hour. Restricting the user keeps others from using your instance for their cards, but not from requesting yours.
+- On Vercel's free Hobby plan, exceeding the [limits](https://vercel.com/docs/limits) pauses the instance instead of billing you. If someone floods it, add a [rate limiting rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) in the Vercel Firewall.
 
 ## Good to know
 
@@ -81,8 +86,8 @@ Needs Node.js 24 and pnpm.
 
 ```sh
 pnpm install
-cp .env.example .env # and add your token
-pnpm dev             # http://localhost:3000/api?username=octocat
+cp .env.example .env # and add your username and token
+pnpm dev             # http://localhost:3000/api
 pnpm test
 pnpm typecheck
 ```

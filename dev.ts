@@ -10,6 +10,6 @@ createServer(async (req, res) => {
   );
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(await response.text());
-}).listen(port, () => {
-  console.log(`http://localhost:${port}/api?username=octocat`);
+}).listen(port, "127.0.0.1", () => {
+  console.log(`http://localhost:${port}/api`);
 });

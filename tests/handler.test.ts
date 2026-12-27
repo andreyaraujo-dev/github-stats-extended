@@ -7,6 +7,7 @@ import { json, mockGitHub } from "./fixtures.js";
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-26T12:00:00Z"), toFake: ["Date"] });
   vi.stubEnv("PAT_1", "token");
+  vi.stubEnv("GITHUB_USERNAME", "octocat");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -17,12 +18,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const get = (query: string) =>
+const get = (query = "") =>
   GET(new Request(`https://example.com/api?${query}`));
 
 it("renders all stats and the streak in one image", async () => {
   mockGitHub();
-  const svg = await (await get("username=octocat")).text();
+  const svg = await (await get()).text();
 
   for (const text of [
     "The Octocat&#39;s GitHub Stats",
@@ -45,8 +46,8 @@ it("renders all stats and the streak in one image", async () => {
 
 it("asks GitHub again on every request and forbids caching", async () => {
   const mock = mockGitHub();
-  const response = await get("username=octocat");
-  await get("username=octocat");
+  const response = await get();
+  await get();
 
   expect(mock).toHaveBeenCalledTimes(6);
   expect(response.headers.get("Content-Type")).toContain("image/svg+xml");
@@ -55,9 +56,7 @@ it("asks GitHub again on every request and forbids caching", async () => {
 
 it("omits hidden parts", async () => {
   mockGitHub();
-  const svg = await (
-    await get("username=octocat&hide=stars&hide_rank=true")
-  ).text();
+  const svg = await (await get("hide=stars&hide_rank=true")).text();
   expect(svg).not.toContain("Total stars");
   expect(svg).not.toContain(">Rank<");
   expect(svg).toContain("Pull requests");
@@ -65,28 +64,50 @@ it("omits hidden parts", async () => {
 
 it("escapes user-controlled text", async () => {
   mockGitHub();
-  const svg = await (
-    await get("username=octocat&custom_title=<script>%26%00")
-  ).text();
+  const svg = await (await get("custom_title=<script>%26%00")).text();
   expect(svg).toContain("&#60;script&#62;&#38;<");
   expect(svg).not.toContain("<script>");
 });
 
 it("shows errors as an uncached image with status 200", async () => {
   mockGitHub(() => json({ errors: [{ type: "NOT_FOUND" }] }));
-  for (const [query, message] of [
-    ["username=nobody", "not found"],
-    ["", "Add ?username="],
-  ] as const) {
-    const response = await get(query);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toContain("no-store");
-    expect(await response.text()).toContain(message);
+  const response = await get();
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Cache-Control")).toContain("no-store");
+  expect(await response.text()).toContain("not found");
+});
+
+it("only shows the configured user, whatever the URL says", async () => {
+  const mock = mockGitHub();
+  await get("username=someone-else");
+
+  expect(mock).toHaveBeenCalled();
+  for (const [, init] of mock.mock.calls) {
+    expect(String(init?.body)).toContain('"login":"octocat"');
+    expect(String(init?.body)).not.toContain("someone-else");
   }
+});
+
+it.each([
+  ["", "set GITHUB_USERNAME"],
+  ["not a user", "not a valid GitHub username"],
+])("asks GitHub nothing when GITHUB_USERNAME is %j", async (value, message) => {
+  vi.stubEnv("GITHUB_USERNAME", value);
+  const mock = mockGitHub();
+
+  expect(await (await get("username=octocat")).text()).toContain(message);
+  expect(mock).not.toHaveBeenCalled();
+});
+
+it("cuts off overlong titles", async () => {
+  mockGitHub();
+  const svg = await (await get(`custom_title=${"a".repeat(5000)}`)).text();
+  expect(svg).toContain(`>${"a".repeat(100)}<`);
+  expect(svg).not.toContain("a".repeat(101));
 });
 
 it("does not leak unexpected errors", async () => {
   mockGitHub(() => json({ data: { user: { secret: 1 } } }));
-  const svg = await (await get("username=octocat")).text();
+  const svg = await (await get()).text();
   expect(svg).toContain("Something went wrong");
 });
